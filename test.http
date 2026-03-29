@@ -1,0 +1,111 @@
+###
+# ENVIRONMENT
+# ===========
+# 1) If you run CAP locally on your machine:
+#    @cap = http://localhost:4004
+#
+# 2) If you run CAP inside BAS:
+#    Replace @cap with the Preview URL shown by `cds watch`
+#    (e.g., https://<devspace-uid>.<region>.applicationstudio.cloud.sap)
+#
+# 3) Service path hint:
+#    If /odata/v4/advice-service returns 404 in your project,
+#    try /odata/v4/AdviceService instead (service name vs. path).
+###
+
+@cap = http://localhost:4004
+@srv = {{cap}}/odata/v4/advice
+
+# Optional: only needed for the direct Ollama connectivity check at the end
+# Paste your active ngrok HTTPS URL (from `ngrok http 11434`)
+@ollama = https://nonsequestered-muhly-carrol.ngrok-free.dev
+
+
+###
+# 1) CAP Welcome (basic sanity check)
+GET {{cap}}/
+Accept: text/html
+
+
+###
+# 2) OData V4 service index (lists available services)
+GET {{cap}}/odata/v4/advice/items
+Accept: application/json
+
+
+###
+# 3) Metadata of Advice service
+#    If this 404s, change @srv to .../AdviceService in the ENV section.
+GET {{srv}}/$metadata
+Accept: application/xml
+
+
+###
+# 4) Call the unbound action: adviseUrgent
+#    - No parameter (handler will apply default, e.g. 10)
+POST {{srv}}/adviseUrgent
+Content-Type: application/json
+Accept: application/json
+
+{
+    "limit" : 10
+}
+
+
+###
+# 5) Call the unbound action: adviseUrgent with explicit limit
+POST {{srv}}/adviseUrgent
+Content-Type: application/json
+Accept: application/json
+
+{
+  "limit": 5
+}
+
+
+###
+# 6) Call the unbound action: askInventory (free-form question)
+POST {{srv}}/askInventory
+Content-Type: application/json
+Accept: application/json
+
+{
+  "question": "How many items do we have in stock and which ones are running low?"
+}
+
+
+###
+# 7) (Optional) Fetch a small set of Items (if you exposed Items via any service)
+#    Adjust the path to your actual exposed entity set if needed.
+# GET {{srv}}/Items?$top=10
+# Accept: application/json
+
+
+#####################################################################
+# OPTIONAL: Direct Ollama (via ngrok) Sanity Checks
+# These ensure your BAS ↔ CAP ↔ ngrok ↔ Ollama chain is alive.
+#####################################################################
+
+###
+# 8) Ollama version check (should return a small JSON payload)
+GET {{ollama}}/api/version
+Accept: application/json
+
+
+###
+# 9) Minimal chat call to Ollama with JSON output (no streaming)
+#    - Replace "llama3.2" below if you use a different local model.
+POST {{ollama}}/api/chat
+Content-Type: application/json
+Accept: application/json
+
+{
+  "model": "llama3.2",
+  "messages": [
+    { "role": "system", "content": "You are a helpful assistant. Reply in JSON only." },
+    { "role": "user",   "content": "Return {\"ok\": true} exactly." }
+  ],
+  "format": "json",
+  "stream": false,
+  "options": { "temperature": 0 }
+}

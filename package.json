@@ -1,0 +1,17 @@
+{
+	"name": "CAP_gen_AI",
+	"version": "1.0.0",
+	"description": "A simple CAP project.",
+	"dependencies": {
+		"@sap/cds": "^9",
+		"express": "^4"
+	},
+	"devDependencies": {
+		"@cap-js/sqlite": "^2",
+		"@sap/dev-cap-tools": "^1.31.0"
+	},
+	"scripts": {
+		"start": "cds-serve"
+	},
+	"private": true
+}
